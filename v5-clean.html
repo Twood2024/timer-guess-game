@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<title>Random Timer Guess v5 - 1-15s</title>
+<style>
+body { margin: 0; background: #000; color: #fff; font-family: Arial; text-align: center; overflow: hidden; }
+canvas { display: block; margin: auto; cursor: pointer; box-shadow: 0 0 20px rgba(0,255,0,0.5); }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let state = 'menu'; 
+let targetTime = 0;
+let startTime = 0;
+let elapsed = 0;
+let score = 0;
+let highScore = localStorage.getItem('highScoreV5') || 0;
+let bgImg = new Image();
+bgImg.src = 'bg.jpg'; 
+let bgImgLoaded = false;
+bgImg.onload = () => bgImgLoaded = true;
+
+function drawBg() {
+  if (bgImgLoaded) {
+    ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    grad.addColorStop(0, '#001122');
+    grad.addColorStop(1, '#000011');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function drawButton(text, x, y, w, h, hover = false, disabled = false) {
+  if (disabled) {
+    ctx.fillStyle = '#666';
+  } else {
+    ctx.fillStyle = hover ? '#66BB6A' : '#4CAF50';
+  }
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, y, w, h);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 22px Arial';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + w/2, y + h/2);
+}
+
+let mouseX = 0, mouseY = 0;
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  mouseX = e.clientX - rect.left;
+  mouseY = e.clientY - rect.top;
+});
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  if (state === 'menu') {
+    if (x > 100 && x < 300 && y > 250 && y < 310) {
+      targetTime = Math.floor(Math.random() * 15) + 1;
+      state = 'show_target';
+    }
+  } else if (state === 'show_target') {
+    if (x > 100 && x < 300 && y > 300 && y < 360) {
+      startTime = Date.now();
+      state = 'playing';
+    }
+  } else if (state === 'playing') {
+    elapsed = (Date.now() - startTime) / 1000;
+    state = 'results';
+  } else if (state === 'results') {
+    if (x > 100 && x < 300 && y > 400 && y < 460) {
+      state = 'menu';
+    }
+  }
+  draw();
+});
+
+function draw() {
+  drawBg();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 32px Arial';
+  ctx.shadowColor = '#00ff00';
+  ctx.shadowBlur = 10;
+
+  if (state === 'menu') {
+    ctx.fillText('Random Timer v5', 200, 100);
+    ctx.font = '24px Arial';
+    ctx.shadowBlur = 0;
+    ctx.fillText('高分: ' + highScore, 200, 160);
+    drawButton('開始遊戲', 100, 250, 200, 60, mouseX > 100 && mouseX < 300 && mouseY > 250 && mouseY < 310);
+  } else if (state === 'show_target') {
+    ctx.fillText('目標: ' + targetTime + '秒', 200, 150);
+    ctx.font = '24px Arial';
+    ctx.shadowBlur = 0;
+    drawButton('開始心算計時', 100, 300, 200, 60, mouseX > 100 && mouseX < 300 && mouseY > 300 && mouseY < 360);
+  } else if (state === 'playing') {
+    elapsed = (Date.now() - startTime) / 1000;
+    ctx.fillText('心算計時中...', 200, 150);
+    ctx.font = '24px Arial';
+    ctx.shadowBlur = 0;
+    ctx.fillText('點擊猜秒數', 200, 250);
+    drawButton('猜秒', 100, 350, 200, 60, mouseX > 100 && mouseX < 300 && mouseY > 350 && mouseY < 410);
+  } else if (state === 'results') {
+    const diff = Math.abs(elapsed - targetTime);
+    score = Math.max(0, 100 - diff * 2);
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('highScoreV5', highScore);
+    }
+    ctx.fillText('真時: ' + elapsed.toFixed(2) + 's', 200, 150);
+    ctx.fillText('目標: ' + targetTime + 's', 200, 200);
+    ctx.fillText('差距: ' + diff.toFixed(2) + 's', 200, 250);
+    ctx.fillText('分數: ' + score, 200, 300);
+    ctx.shadowBlur = 0;
+    ctx.font = '24px Arial';
+    drawButton('繼續遊戲', 100, 400, 200, 60, mouseX > 100 && mouseX < 300 && mouseY > 400 && mouseY < 460);
+  }
+
+  ctx.shadowBlur = 0;
+  ctx.font = '20px Arial';
+  ctx.fillText('分數: ' + score, 200, 550);
+}
+
+draw();
+setInterval(draw, 50);
+</script>
+</body>
+</html>
