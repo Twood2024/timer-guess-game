@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NanoGuess</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      height: 100vh; 
+      background: url('bg.jpg') center/cover no-repeat fixed; 
+      font-family: 'Arial', sans-serif; 
+      color: white; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .overlay { 
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
+      background: rgba(0,0,0,0.4); 
+      backdrop-filter: blur(5px);
+    }
+    .menu { 
+      z-index: 2; 
+      text-align: center; 
+      max-width: 400px; 
+    }
+    .btn { 
+      display: block; 
+      width: 280px; height: 70px; 
+      margin: 25px auto; 
+      background: rgba(255,255,255,0.15); 
+      border: 3px solid rgba(255,255,255,0.6); 
+      color: white; 
+      font-size: 22px; 
+      font-weight: bold; 
+      cursor: pointer; 
+      transition: all 0.3s ease; 
+      backdrop-filter: blur(15px); 
+      border-radius: 15px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .btn:hover { 
+      background: rgba(255,255,255,0.3); 
+      transform: scale(1.05) translateY(-5px); 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .btn:active { transform: scale(0.98); }
+    #username { 
+      position: absolute; top: 25px; right: 25px; 
+      background: rgba(0,0,0,0.6); 
+      padding: 12px 20px; 
+      border-radius: 25px; 
+      cursor: pointer; 
+      font-size: 16px; 
+      backdrop-filter: blur(10px); 
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: all 0.3s;
+      z-index: 3;
+    }
+    #username:hover { background: rgba(0,0,0,0.8); }
+    .title { 
+      font-size: 36px; 
+      margin-bottom: 40px; 
+      text-shadow: 0 4px 8px rgba(0,0,0,0.7);
+      z-index: 2;
+    }
+    @media (max-width: 480px) {
+      .btn { width: 250px; height: 60px; font-size: 20px; }
+      .title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div id="username">訪客</div>
+  <div class="menu">
+    <div class="title">🎮 NanoGuess</div>
+    <button class="btn" onclick="startSingle()">單人模式</button>
+    <button class="btn" onclick="onlineBattle()">線上對戰</button>
+    <button class="btn" onclick="pointsBattle()">積分對戰</button>
+  </div>
+
+  <script>
+    // 用戶名功能 (localStorage)
+    let username = localStorage.getItem('username') || '訪客';
+    const usernameEl = document.getElementById('username');
+    usernameEl.textContent = username;
+    usernameEl.onclick = () => {
+      let newName = prompt('輸入用戶名：', username);
+      if (newName && newName.trim()) {
+        localStorage.setItem('username', newName.trim());
+        usernameEl.textContent = newName.trim();
+      }
+    };
+
+    // 按鈕功能 - 純跳轉
+    function startSingle() {
+      window.location.href = 'Single.html';
+    }
+    function onlineBattle() {
+      window.location.href = 'online.html';
+    }
+    function pointsBattle() {
+      window.location.href = 'points.html';
+    }
+  </script>
+</body>
+</html>
